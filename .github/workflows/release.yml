@@ -1,0 +1,102 @@
+name: "Release"
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest]
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: './package-lock.json'
+
+      - name: Install Frontend Dependencies
+        run: npm install
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Install Backend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build Backend Sidecar
+        run: python build_backend.py
+        shell: bash
+
+      - name: Install Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Build the App & Create Release
+        uses: tauri-apps/tauri-action@v0
+        id: tauri_build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Venscribe v__VERSION__"
+          releaseBody: "New release of Venscribe."
+          releaseDraft: true
+          prerelease: false
+
+      - name: Generate latest.json for Updater
+        shell: pwsh
+        run: |
+          $version = "${{ steps.tauri_build.outputs.appVersion }}"
+          $sigPath = Get-ChildItem -Path "src-tauri/target/release/bundle/msi/*.msi.zip.sig" | Select-Object -First 1
+          if ($sigPath) {
+            $signature = Get-Content $sigPath.FullName
+            $json = @{
+              version = $version
+              notes = "Auto-update for version $version"
+              pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+              platforms = @{
+                "windows-x86_64" = @{
+                  signature = $signature
+                  url = "https://github.com/studiovensateam/Venscribe/releases/download/v$version/Venscribe_${version}_x64_en-US.msi.zip"
+                }
+              }
+            }
+            $json | ConvertTo-Json -Depth 10 | Out-File -FilePath "latest.json" -Encoding utf8
+            echo "Generated latest.json for version $version"
+          } else {
+            echo "Warning: Signature file not found. skipping latest.json generation."
+          }
+
+      - name: Upload latest.json to Release
+        uses: softprops/action-gh-release@v2
+        if: steps.tauri_build.outputs.appVersion != ''
+        with:
+          files: latest.json
+          tag_name: v${{ steps.tauri_build.outputs.appVersion }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

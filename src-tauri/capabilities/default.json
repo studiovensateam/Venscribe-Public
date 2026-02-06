@@ -1,0 +1,39 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capability for the main window",
+  "windows": [
+    "main",
+    "overlay"
+  ],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "venscribe-engine",
+          "cmd": "venscribe-engine.exe",
+          "args": []
+        },
+        {
+          "name": "venscribe-engine-fallback",
+          "cmd": "venscribe-engine.exe",
+          "args": []
+        }
+      ]
+    },
+    "shell:allow-open",
+    "global-shortcut:allow-register",
+    "global-shortcut:allow-register-all",
+    "global-shortcut:allow-unregister",
+    "global-shortcut:allow-unregister-all",
+    "global-shortcut:allow-is-registered",
+    "dialog:default",
+    "fs:allow-write-text-file",
+    "process:allow-restart",
+    "core:window:allow-minimize",
+    "core:window:allow-close"
+  ]
+}

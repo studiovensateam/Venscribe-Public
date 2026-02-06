@@ -1,0 +1,15 @@
+console.log("BOOTSTRAP: JS is definitely running!");
+window.__DEBUG_BOOTSTRAP__ = true;
+const d = document.createElement('div');
+d.style.position = 'absolute';
+d.style.top = '0';
+d.style.left = '0';
+d.style.width = '100%';
+d.style.height = '20px';
+d.style.backgroundColor = 'yellow';
+d.style.color = 'black';
+d.style.zIndex = '2147483647';
+d.style.textAlign = 'center';
+d.style.fontWeight = 'bold';
+d.innerText = 'BOOTSTRAP LOADED - WEBVIEW IS ALIVE';
+document.body.appendChild(d);

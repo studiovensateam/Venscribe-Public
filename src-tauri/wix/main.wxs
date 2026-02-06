@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+  <Fragment>
+    <!-- Define the LocalAppData directory reference -->
+    <DirectoryRef Id="LocalAppDataFolder">
+      
+      <!-- Component to cleanup the 'Venscribe' folder (Models, Logs) -->
+      <Directory Id="UninstallVenscribeDir" Name="Venscribe">
+        <Component Id="CleanupVenscribe" Guid="78D4A2B1-C567-4E9A-B8C1-A2B3D4E5F6A1">
+          <util:RemoveFolderEx On="uninstall" Property="CLEANUP_VENSCRIBE_PATH" />
+          <RemoveFolder Id="UninstallVenscribeDir" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\Venscribe\Uninstall" Name="CleanupModels" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+
+      <!-- Component to cleanup the 'com.venscribe.app' folder (Tauri metadata, WebView cache) in LOCAL -->
+      <Directory Id="UninstallTauriLocalDir" Name="com.venscribe.app">
+        <Component Id="CleanupTauriLocal" Guid="A1B2C3D4-E5F6-4G7H-8I9J-K0L1M2N3O4P5">
+          <util:RemoveFolderEx On="uninstall" Property="CLEANUP_TAURI_LOCAL_PATH" />
+          <RemoveFolder Id="UninstallTauriLocalDir" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\Venscribe\Uninstall" Name="CleanupTauriLocal" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </DirectoryRef>
+
+    <!-- Define the Roaming AppData directory reference -->
+    <DirectoryRef Id="AppDataFolder">
+      <Directory Id="UninstallTauriRoamingDir" Name="com.venscribe.app">
+        <Component Id="CleanupTauriRoaming" Guid="B2C3D4E5-F6A7-4G8H-8I9J-K0L1M2N3O4P5">
+          <util:RemoveFolderEx On="uninstall" Property="CLEANUP_TAURI_ROAMING_PATH" />
+          <RemoveFolder Id="UninstallTauriRoamingDir" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\Venscribe\Uninstall" Name="CleanupTauriRoaming" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </DirectoryRef>
+
+    <!-- Set properties using variables -->
+    <SetProperty Id="CLEANUP_VENSCRIBE_PATH" Value="[LocalAppDataFolder]Venscribe\" After="CostFinalize" />
+    <SetProperty Id="CLEANUP_TAURI_LOCAL_PATH" Value="[LocalAppDataFolder]com.venscribe.app\" After="CostFinalize" />
+    <SetProperty Id="CLEANUP_TAURI_ROAMING_PATH" Value="[AppDataFolder]com.venscribe.app\" After="CostFinalize" />
+
+    <!-- Feature to ensure these components are included in the MSI -->
+    <Feature Id="CleanupFeature" Title="Cleanup" Level="1">
+      <ComponentRef Id="CleanupVenscribe" />
+      <ComponentRef Id="CleanupTauriLocal" />
+      <ComponentRef Id="CleanupTauriRoaming" />
+    </Feature>
+  </Fragment>
+</Wix>

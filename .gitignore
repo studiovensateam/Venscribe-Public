@@ -1,0 +1,45 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Tauri
+src-tauri/target/
+src-tauri/bin/
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+secret.py
+
+# Build outputs
+dist/
+out/
+build/
+*.exe
+*.msi
+
+# Logs
+*.log
+logs/
+
+# Misc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Project specific
+Production Updater/
+ProductionGuide/
+UI Kit/
+Venscribe-Public-Temp/
+latest.json
+latest_check_v2.json
+latest_final_read.json
+vite_error.log
