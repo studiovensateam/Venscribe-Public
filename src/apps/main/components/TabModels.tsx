@@ -60,7 +60,7 @@ const TabModels: React.FC<TabModelsProps> = ({ isDarkMode }) => {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
                     {disconnected && (
                         <div className={`col-span-full p-12 rounded-2xl border border-dashed flex flex-col items-center justify-center text-center ${isDarkMode ? 'bg-zinc-900/50 border-white/10 text-zinc-500' : 'bg-zinc-50 border-black/10 text-zinc-400'
                             }`}>
@@ -80,115 +80,93 @@ const TabModels: React.FC<TabModelsProps> = ({ isDarkMode }) => {
                         const isLocked = !accessible;
 
                         return (
-                            <div key={model.id} className={`group relative p-5 rounded-3xl border transition-all duration-500 flex flex-col justify-between overflow-hidden min-h-[160px] ${isDarkMode
+                            <div key={model.id} className={`group relative rounded-2xl border transition-all duration-300 flex flex-col overflow-hidden ${isDarkMode
                                 ? model.status === 'active'
-                                    ? 'bg-[#0A0A0A] border-emerald-500/50 hover:border-emerald-500 shadow-[0_8px_40px_rgba(16,185,129,0.2)]'
-                                    : 'bg-[#0A0A0A] border-white/10 hover:border-[#FF4B1F]/50 shadow-[0_8px_40px_rgba(0,0,0,0.5)]'
+                                    ? 'bg-[#0A0A0A] border-emerald-500/50 hover:border-emerald-500 shadow-[0_4px_20px_rgba(16,185,129,0.2)]'
+                                    : 'bg-[#0A0A0A] border-white/5 hover:border-white/10 hover:shadow-xl hover:shadow-black/50'
                                 : model.status === 'active'
-                                    ? 'bg-[#EEEDEB] border-emerald-300 shadow-[0_8px_30px_rgba(16,185,129,0.1)]'
-                                    : 'bg-[#EEEDEB] border-black/5 hover:border-black/10 shadow-sm hover:shadow-md'
+                                    ? 'bg-white border-emerald-500 shadow-md'
+                                    : 'bg-white border-zinc-200 hover:border-zinc-300 hover:shadow-md'
                                 } ${isLocked ? 'opacity-60 grayscale-[0.8]' : ''}`}>
 
-                                {/* Premium Glow Background */}
-                                {isDarkMode && !isLocked && (
-                                    <div className={`absolute top-0 right-0 w-32 h-32 blur-[60px] rounded-full -mr-16 -mt-16 transition-all duration-500 ${model.status === 'active' ? 'bg-emerald-500/10 group-hover:bg-emerald-500/20' : 'bg-[#FF4B1F]/10 group-hover:bg-[#FF4B1F]/20'
-                                        }`} />
-                                )}
-
-                                <div className="space-y-4 relative z-10">
-                                    <div className="flex justify-between items-start">
-                                        <div className="flex flex-col gap-0.5 flex-1">
-                                            <div className="flex items-center gap-2">
-                                                <h4 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-zinc-900'}`}>
-                                                    {model.name}
-                                                </h4>
-                                                {model.status === 'active' && (
-                                                    <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[8px] font-black uppercase tracking-widest shadow-[0_0_12px_rgba(16,185,129,0.5)]">
-                                                        Active
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <span className={`text-[11px] font-bold ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                                <div className="p-3 flex-1 flex flex-col relative z-10">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <div className="flex items-center gap-2 overflow-hidden">
+                                            <h4 className={`text-base font-bold tracking-tight truncate ${isDarkMode ? 'text-white' : 'text-zinc-900'}`}>
+                                                {model.name}
+                                            </h4>
+                                            <span className={`text-[9px] font-mono tracking-wide uppercase px-1.5 py-0.5 rounded ${isDarkMode ? 'bg-white/5 text-zinc-500' : 'bg-black/5 text-zinc-500'}`}>
                                                 {model.size}
                                             </span>
+                                            {model.status === 'active' && (
+                                                <CheckCircle2 size={14} className="text-emerald-500 shrink-0" strokeWidth={3} />
+                                            )}
+                                            {isLocked && <Crown size={14} className="text-amber-500 shrink-0" strokeWidth={3} />}
                                         </div>
-
-                                        {isLocked ? (
-                                            <div className="p-2 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20 backdrop-blur-md">
-                                                <Crown size={16} fill="currentColor" />
-                                            </div>
-                                        ) : model.status === 'downloading' ? (
-                                            <button
-                                                onClick={() => cancelDownload(model.id)}
-                                                className={`p-2 rounded-2xl transition-all duration-300 ${isDarkMode ? 'bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400' : 'bg-black/5 hover:bg-red-50 text-zinc-500'}`}
-                                            >
-                                                <X size={18} strokeWidth={3} />
-                                            </button>
-                                        ) : model.status === 'active' ? (
-                                            <div className="p-2 rounded-2xl text-emerald-500 bg-emerald-500/10 border border-emerald-500/20">
-                                                <CheckCircle2 size={18} strokeWidth={2.5} />
-                                            </div>
-                                        ) : model.status === 'available' ? (
-                                            <div className="p-2 rounded-2xl text-zinc-500 bg-zinc-500/10 border border-zinc-500/10">
-                                                <Download size={18} strokeWidth={2.5} />
-                                            </div>
-                                        ) : null}
                                     </div>
 
-                                    {model.status === 'downloading' && (
-                                        <div className="space-y-1.5 pt-1">
-                                            <div className="flex justify-between items-center">
-                                                <div className="flex items-baseline gap-1.5 overflow-hidden">
-                                                    <span className="text-[#FF4B1F] text-[10px] font-black uppercase tracking-widest animate-pulse whitespace-nowrap">Initializing Assets...</span>
-                                                    <span className={`text-[9px] font-mono font-bold truncate opacity-50 ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{model.progress_details?.speed}</span>
-                                                </div>
-                                                <span className={`text-xs font-black italic tracking-tighter shrink-0 ${isDarkMode ? 'text-white' : 'text-zinc-900'}`}>{model.progress?.toFixed(0)}%</span>
+                                    {/* Progress Bar (Compact) */}
+                                    {model.status === 'downloading' ? (
+                                        <div className="mt-auto space-y-1">
+                                            <div className="flex justify-between items-center text-[9px]">
+                                                <span className="text-[#FF4B1F] font-black uppercase tracking-wider animate-pulse">DL</span>
+                                                <span className={`font-mono ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{model.progress?.toFixed(0)}%</span>
                                             </div>
-                                            <div className={`h-1.5 w-full rounded-full overflow-hidden ${isDarkMode ? 'bg-white/5' : 'bg-zinc-100'}`}>
+                                            <div className={`h-1 w-full rounded-full overflow-hidden ${isDarkMode ? 'bg-white/5' : 'bg-zinc-100'}`}>
                                                 <div
-                                                    className="h-full bg-gradient-to-r from-[#FF4B1F] via-orange-500 to-amber-400 transition-all duration-700 ease-out shadow-[0_0_20px_rgba(255,75,31,0.4)]"
+                                                    className="h-full bg-[#FF4B1F]"
                                                     style={{ width: `${model.progress || 0}%` }}
                                                 />
                                             </div>
                                         </div>
+                                    ) : (
+                                        <div className="mt-auto" />
                                     )}
                                 </div>
 
-                                <div className="pt-4 relative z-10 flex items-center justify-end gap-3 border-t border-white/5">
-                                    {(model.status === 'installed' || model.status === 'active') && !isLocked && (
-                                        <button
-                                            onClick={() => deleteModel(model.id)}
-                                            disabled={model.status === 'active'}
-                                            className={`h-10 w-10 flex items-center justify-center rounded-2xl transition-all duration-300 ${isDarkMode
-                                                ? 'bg-white/5 text-zinc-600 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-30'
-                                                : 'bg-zinc-50 text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30'}`}
-                                            title={model.status === 'active' ? "Cannot delete active model" : "Delete model"}
-                                        >
-                                            <Trash2 size={18} strokeWidth={2.5} />
-                                        </button>
-                                    )}
-
+                                {/* Action Footer (Slim) */}
+                                <div className={`px-3 pb-3 pt-0`}>
                                     {isLocked ? (
-                                        <button className="h-10 flex items-center gap-2 px-5 rounded-2xl text-[11px] font-black bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all whitespace-nowrap">
-                                            <Crown size={14} fill="currentColor" />
-                                            Upgrade Now
+                                        <button className="w-full h-8 flex items-center justify-center gap-2 rounded-xl text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-amber-500 border border-amber-500/20 cursor-not-allowed opacity-80">
+                                            <Crown size={10} strokeWidth={3} />
+                                            <span>Premium</span>
                                         </button>
-                                    ) : model.status === 'installed' ? (
+                                    ) : model.status === 'downloading' ? (
                                         <button
-                                            onClick={() => switchModel(model.id)}
-                                            className={`h-10 px-5 rounded-2xl text-[11px] font-black transition-all duration-500 hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap ${isDarkMode ? 'bg-white text-black shadow-xl shadow-white/5 hover:shadow-white/10' : 'bg-black text-white shadow-xl hover:bg-zinc-800'}`}
+                                            onClick={() => cancelDownload(model.id)}
+                                            className={`w-full h-8 flex items-center justify-center gap-2 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all border ${isDarkMode ? 'border-white/5 hover:bg-red-500/10 text-zinc-500 hover:text-red-500' : 'border-black/5 hover:bg-red-50 text-zinc-400 hover:text-red-500'}`}
                                         >
-                                            Load Engine
+                                            <X size={10} strokeWidth={3} />
+                                            <span>Cancel</span>
                                         </button>
-                                    ) : model.status === 'available' ? (
+                                    ) : model.status === 'active' ? (
+                                        <div className="w-full h-8 flex items-center justify-center gap-2 rounded-xl text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                                            <span>Active</span>
+                                        </div>
+                                    ) : model.status === 'installed' ? (
+                                        <div className="flex gap-1.5">
+                                            <button
+                                                onClick={() => switchModel(model.id)}
+                                                className={`flex-1 h-8 flex items-center justify-center gap-2 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all hover:scale-[1.02] active:scale-[0.98] ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
+                                            >
+                                                Load
+                                            </button>
+                                            <button
+                                                onClick={() => deleteModel(model.id)}
+                                                className={`w-8 h-8 flex items-center justify-center rounded-xl transition-colors border ${isDarkMode ? 'border-white/5 text-zinc-600 hover:text-red-400 hover:bg-red-500/10' : 'border-black/5 text-zinc-400 hover:text-red-600 hover:bg-red-50'}`}
+                                            >
+                                                <Trash2 size={12} />
+                                            </button>
+                                        </div>
+                                    ) : (
                                         <button
                                             onClick={() => downloadModel(model.id)}
-                                            className="h-10 flex items-center gap-2 px-5 rounded-2xl text-[11px] font-black bg-[#FF4B1F] text-white shadow-2xl shadow-[#FF4B1F]/30 hover:shadow-[#FF4B1F]/50 hover:scale-[1.03] active:scale-[0.97] transition-all duration-500 whitespace-nowrap"
+                                            className="w-full h-8 flex items-center justify-center gap-2 rounded-xl text-[9px] font-black uppercase tracking-wider bg-[#FF4B1F] text-white shadow-lg shadow-[#FF4B1F]/20 hover:shadow-[#FF4B1F]/40 hover:scale-[1.02] active:scale-[0.98] transition-all"
                                         >
-                                            <Download size={15} strokeWidth={3} />
-                                            Get Model
+                                            <Download size={10} strokeWidth={3} />
+                                            <span>Get</span>
                                         </button>
-                                    ) : null}
+                                    )}
                                 </div>
                             </div>
                         );

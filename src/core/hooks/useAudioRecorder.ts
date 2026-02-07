@@ -26,8 +26,9 @@ export function useAudioRecorder({ onTranscription, backendPort }: UseAudioRecor
     const connect = useCallback(() => {
         if (socketRef.current?.readyState === WebSocket.OPEN) return;
 
-        if (!backendPort) return;
-        const wsUrl = `ws://127.0.0.1:${backendPort}/ws/transcribe`;
+        // BUG-006 FIX: Default to 8009 if backendPort is undefined (Manual Dev Mode)
+        const port = backendPort || 8009;
+        const wsUrl = `ws://127.0.0.1:${port}/ws/transcribe`;
 
         invoke('log_message', { level: 'INFO', message: `Attempting WS connection to: ${wsUrl}` });
 

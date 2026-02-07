@@ -108,7 +108,13 @@ from faster_whisper import WhisperModel
 import uvicorn
 
 # SEC-001: Generate API authentication token at startup
-AUTH_TOKEN = secrets.token_urlsafe(32)
+HANDSHAKE_SECRET = os.environ.get("VENSCRIBE_HANDSHAKE")
+if HANDSHAKE_SECRET:
+    AUTH_TOKEN = secrets.token_urlsafe(32)
+else:
+    AUTH_TOKEN = "venscribe_dev_secret"
+    print(f"DEV MODE: Using static token: {AUTH_TOKEN}")
+
 os.environ["VENSCRIBE_API_TOKEN"] = AUTH_TOKEN
 
 # Import Managers (after DLL setup)
@@ -362,7 +368,8 @@ app = FastAPI(lifespan=lifespan)
 # HAR-002: Secure Handshake Configuration
 HANDSHAKE_SECRET = os.environ.get("VENSCRIBE_HANDSHAKE")
 
-def verify_token(x_venscribe_token: str = Header(None)):
+from fastapi import Request
+def verify_token(request: Request, x_venscribe_token: str = Header(None)):
     """Validates the API token and enforces handshake check for protected endpoints."""
     # Integrity Check: If handshake secret was passed to us, it MUST be valid
     # In production, this prevents unauthorized processes from calling our local API
@@ -371,6 +378,12 @@ def verify_token(x_venscribe_token: str = Header(None)):
         logging.warning("No VENSCRIBE_HANDSHAKE found in environment.")
     
     if x_venscribe_token != AUTH_TOKEN:
+        msg = f"Token Mismatch! Received: '{x_venscribe_token}' vs Expected: '{AUTH_TOKEN}'"
+        print(msg) # Print to console directly
+        logging.error(msg)
+        logging.error(f"Request Headers: {request.headers}")
+        for handler in logger.handlers:
+            handler.flush()
         raise HTTPException(status_code=403, detail="Invalid or missing API token")
     return True
 
@@ -380,7 +393,8 @@ app.add_middleware(
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["*"],
+    allow_headers=["*", "X-Venscribe-Token", "x-venscribe-token", "x-venscribe-handshake", "Content-Type", "Authorization"],
 )
 
 @app.middleware("http")
@@ -658,6 +672,23 @@ def find_available_port(start_port=8009, max_retries=10):
                 continue
     return None
 
+def kill_process_on_port(port):
+    import psutil
+    import time
+    for proc in psutil.process_iter(['pid', 'name']):
+        try:
+            for conn in proc.connections(kind='inet'):
+                if conn.laddr.port == port:
+                    print(f"Watchdog: Killing process {proc.info['name']} (PID: {proc.info['pid']}) holding port {port}")
+                    proc.kill()
+                    try:
+                        proc.wait(timeout=3) # Wait up to 3s for death
+                        print(f"Successfully killed PID {proc.info['pid']}")
+                    except psutil.TimeoutExpired:
+                        print(f"WARNING: PID {proc.info['pid']} did not die in time!")
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+            pass
+
 # BUG-002 FIX: Watchdog to ensure termination when frontend closes
 def start_watchdog():
     import os
@@ -706,7 +737,17 @@ def acquire_lock():
 
 if __name__ == "__main__":
     import multiprocessing
+    import os
     
+    # HARDENING-001: Safe port selection & Dev Mode cleanup
+    # Check Dev Mode FIRST to kill zombies before they block acquire_lock
+    if not os.environ.get("VENSCRIBE_HANDSHAKE"):
+         print(f"DEV MODE: Enforcing port 8009. Killing any process utilizing it.")
+         kill_process_on_port(8009)
+         port = 8009
+    else:
+         port = None # Will be set later
+
     # PROD-001: Start watchdog to prevent zombies
     start_watchdog()
     
@@ -716,8 +757,9 @@ if __name__ == "__main__":
         print("CRITICAL: Another instance of Venscribe is already running.")
         sys.exit(0) # Exit silently or with msg, but don't hang
 
-    # HARDENING-001: Safe port selection
-    port = find_available_port()
+    if port is None:
+         port = find_available_port()
+    
     if port is None:
         print("CRITICAL: No available ports found between 8009-8019.")
         sys.exit(1)

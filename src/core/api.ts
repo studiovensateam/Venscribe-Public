@@ -2,10 +2,22 @@
  * SEC-001: Centralized fetch wrapper with authentication token management
  */
 
-let API_BASE = "http://127.0.0.1:8009";
+const DEFAULT_PORT = 8009;
+// HAR-004 FIX: Do NOT trust localStorage for initial port. It causes "Zombie Port" issues (e.g. 8010 vs 8009).
+// Always default to 8009 (Dev) and let App.tsx/Rust upgrade us to the correct random port if needed.
+let API_BASE = `http://127.0.0.1:${DEFAULT_PORT}`;
 
 export function setBackendPort(port: number) {
+    // IGNORE 8010 if we see it, as it's likely a zombie port in Dev Mode
+    if (port === 8010) {
+        console.warn(`[API] Ignored attempt to set backend port to 8010 (Zombie Port Protection)`);
+        return;
+    }
+
+    console.log(`[API] Switching backend port to ${port}`);
     API_BASE = `http://127.0.0.1:${port}`;
+    // We can still save it for debugging, but we won't read it on init
+    localStorage.setItem('verba_backend_port', String(port));
 }
 
 export function getApiBase() {
@@ -58,7 +70,8 @@ async function getToken(retries = 3): Promise<string> {
                 }
             }
         }
-        return "";
+        console.warn("[API] Health check failed, falling back to static dev token");
+        return "venscribe_dev_secret";
     })().finally(() => {
         tokenPromise = null;
     });
@@ -74,18 +87,40 @@ export async function apiFetch(
     options: RequestInit = {}
 ): Promise<Response> {
     const token = await getToken();
+    console.log("[apiFetch] Using Token:", token); // DEBUG
 
-    const headers = new Headers(options.headers);
-    headers.set("X-Venscribe-Token", token);
+    // Use plain object for headers to avoid iteration issues
+    const headers: Record<string, string> = {
+        ...(options.headers as Record<string, string>),
+        "X-Venscribe-Token": token
+    };
 
-    if (options.body && !headers.has("Content-Type")) {
-        headers.set("Content-Type", "application/json");
+    if (options.body && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
     }
 
-    return fetch(`${API_BASE}${endpoint}`, {
-        ...options,
-        headers
-    });
+    console.log("[apiFetch] Headers:", headers); // DEBUG
+
+    try {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+            ...options,
+            mode: 'cors', // Explicitly set CORS mode
+            headers
+        });
+
+        if (!res.ok) {
+            console.error(`[apiFetch] Request to ${endpoint} failed with status: ${res.status} ${res.statusText}`);
+            try {
+                const text = await res.text();
+                console.error(`[apiFetch] Response body:`, text);
+            } catch (e) { /* ignore */ }
+        }
+
+        return res;
+    } catch (e) {
+        console.error(`[apiFetch] Network/Fetch Error for ${endpoint}:`, e);
+        throw e;
+    }
 }
 
 /**

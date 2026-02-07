@@ -19,6 +19,10 @@ const AuthenticatedApp: React.FC = () => {
 
   // Check Engine Status on Mount
   useEffect(() => {
+    // HAR-004 FIX: NUCLEAR OPTION - Clear everything related to ports
+    localStorage.removeItem('verba_backend_port');
+    console.log("[MAIN] Cleared verba_backend_port from localStorage");
+
     invoke<string>('get_engine_status').then(res => {
       setEngineStatus(res as any);
     });
