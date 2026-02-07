@@ -536,7 +536,7 @@ const App: React.FC = () => {
               />
             )}
             {activeTab === Tab.MODELS && (
-              <TabModels isDarkMode={isDarkMode} />
+              <TabModels isDarkMode={isDarkMode} isCollapsed={isSidebarCollapsed} />
             )}
             {activeTab === Tab.SETTINGS && (
               <TabSettings

@@ -393,7 +393,6 @@ app.add_middleware(
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_methods=["*"],
     allow_headers=["*", "X-Venscribe-Token", "x-venscribe-token", "x-venscribe-handshake", "Content-Type", "Authorization"],
 )
 

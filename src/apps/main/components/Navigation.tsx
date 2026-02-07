@@ -1,4 +1,6 @@
 import { Mic, Clock, Settings, Shield, User, PanelLeftClose, PanelLeftOpen, Cpu, Crown, Library } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { getVersion } from '@tauri-apps/api/app';
 import { Tab } from "../../../core/types";
 import Logo from '../../../shared_components/Logo';
 import { useSystem } from '../../../core/hooks/useSystem';
@@ -15,6 +17,12 @@ interface NavigationProps {
 const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab, isDarkMode, isCollapsed, toggleCollapse }) => {
     const { systemInfo } = useSystem();
     const { plan, isLoading: isPlanLoading } = useUserPlan();
+    const [version, setVersion] = useState<string>('');
+
+    useEffect(() => {
+        getVersion().then(v => setVersion(v));
+    }, []);
+
     const isPro = plan === 'pro';
     const navItems = [
         { id: Tab.MAIN, label: 'Transcription', icon: Mic },
@@ -91,8 +99,8 @@ const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab, isDark
                     </h1>
 
                     <div className={`flex items-center gap-3 mb-8 transition-all duration-500 ${isCollapsed ? 'opacity-0' : 'opacity-100'}`}>
-                        {!isCollapsed && (
-                            <span className="text-[10px] font-mono text-zinc-500 uppercase">v10.5.1</span>
+                        {!isCollapsed && version && (
+                            <span className="text-[10px] font-mono text-zinc-500 uppercase">v{version}</span>
                         )}
                         {/* Plan Badge Moved Here */}
                         {!isCollapsed && !isPlanLoading && (

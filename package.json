@@ -1,7 +1,7 @@
 {
   "name": "venscribe-app",
   "private": true,
-  "version": "10.5.4",
+  "version": "10.5.1",
   "type": "module",
   "scripts": {
     "dev": "vite --no-open",
